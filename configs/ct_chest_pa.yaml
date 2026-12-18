@@ -1,0 +1,79 @@
+# PA chest radiograph from a real CT volume.
+# The CUDA DeepDRR projector requires an NVIDIA GPU. This Mac uses the same
+# analytic idea DeepDRR documents as its threshold fallback: HU materials,
+# energy-dependent attenuation, and a cone-beam projection.
+# CT source: 3D Slicer sample CTChest (anonymous, Slicer license).
+
+phantom:
+  source: volume
+  volume_path: data/ct/CT-chest.nrrd
+  volume_kind: hu
+  # Orientation comes from the file's direction matrix (+x patient left,
+  # +y anterior, +z superior). flip_xyz is an extra correction.
+  flip_xyz: [false, false, false]
+  downsample: [2, 2, 1]
+  center_on_body: true
+
+geometry:
+  projection: PA
+  sid_mm: 1800
+  sod_mm: 1530
+
+source:
+  heel_strength: 0.04
+  heel_axis: v
+
+spectrum:
+  kvp: 120
+  csv_path: data/spectra/w120_al2.5_cu0.1.csv
+  energy_min_keV: 20
+  bin_keV: 5
+  aluminum_mm: 2.5
+  copper_mm: 0.1
+
+technique:
+  # High enough that the upper abdomen is not a field of zero-photon pixels.
+  reference_photons_per_mm2_per_mas: 5000
+  mas: 4.0
+  reference_sid_mm: 1800
+
+projector:
+  step_mm: 1.6
+  batch_size: 4096
+  device: cpu
+
+detector:
+  size_uv: [200, 176]
+  pixel_spacing_mm: [2.5, 2.5]
+  target_open_beam_adu: 4000
+  full_well_adu: 16000
+  electronic_noise_adu: 4
+  swank_factor: 0.9
+  blur_sigma_mm: 0.3
+  focal_spot_mm: 1.0
+
+scatter:
+  enabled: true
+  spr_at_reference: 0.35
+  reference_thickness_cm: 15
+  thickness_exponent: 1.15
+  kernel_sigma_mm: 10
+  wide_kernel_sigma_mm: 55
+  wide_kernel_fraction: 0.7
+  grid_primary_transmission: 0.74
+  grid_scatter_transmission: 0.12
+
+noise:
+  quantum: true
+  electronic: true
+
+processing:
+  window_low_percentile: 0.5
+  window_high_percentile: 99.7
+  gamma: 0.8
+
+artifacts:
+  enabled: false
+
+validation:
+  reference_dir: null

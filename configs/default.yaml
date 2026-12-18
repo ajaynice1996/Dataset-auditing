@@ -1,0 +1,144 @@
+# Baseline chest radiograph simulation.
+# Units are millimeters, keV, mAs, and g/cm^3 unless a key says otherwise.
+# The analytical phantom is schematic. Do not describe its output as a clinical radiograph.
+
+simulation:
+  seed: 17
+
+phantom:
+  source: analytical   # analytical | volume
+  volume_path: null
+  volume_kind: hu      # hu | labels
+  downsample: 1
+  shape_xyz: [96, 64, 104]   # x (patient left), y (anterior), z (superior)
+  spacing_mm: [3.4, 3.4, 3.4]
+  # anatomy: leave unset to use the schematic defaults in phantom/analytical.py
+  label_materials: {}
+
+geometry:
+  projection: PA       # PA or AP
+  sid_mm: 1800
+  sod_mm: 1500         # source to isocenter
+  yaw_deg: 0
+  pitch_deg: 0
+  roll_deg: 0
+  central_ray_offset_mm: [0, 0]
+
+source:
+  heel_strength: 0.06  # fractional fluence change from the central ray to the detector edge
+  heel_axis: v         # superior-inferior on the display image
+
+spectrum:
+  kvp: 120
+  energy_min_keV: 20
+  bin_keV: 5
+  aluminum_mm: 2.5
+  copper_mm: 0.1
+  characteristic_fraction_at_120: 0.08
+  csv_path: null       # optional two-column spectrum: energy_keV, relative_photons
+
+technique:
+  # Fluence is a calibration constant, not a measured air-kerma conversion.
+  # photons/mm^2 at the detector (open beam) = reference * mAs * (reference_sid / SID)^2
+  reference_photons_per_mm2_per_mas: 800
+  mas: 2.0
+  reference_sid_mm: 1800
+
+projector:
+  step_mm: 3.4
+  batch_size: 4096
+  device: cpu          # cpu, cuda, or auto
+
+detector:
+  # Field of view is a little larger than the magnified schematic torso so
+  # unattenuated air is visible around the patient.
+  size_uv: [160, 190]          # columns (u, patient left), rows (v, superior)
+  pixel_spacing_mm: [2.7, 2.4]
+  target_open_beam_adu: 4000
+  full_well_adu: 14000
+  electronic_noise_adu: 8
+  swank_factor: 0.9
+  thickness_scale: 1.0         # relative to the bundled 0.6 mm CsI absorption curve
+  blur_sigma_mm: 0.35
+  focal_spot_mm: 1.2
+
+scatter:
+  enabled: true
+  # Values below assume an anti-scatter grid. For a grid-free acquisition set
+  # spr_at_reference near 2, and both transmissions to 1.
+  spr_at_reference: 0.45
+  reference_thickness_cm: 15
+  thickness_exponent: 1.2
+  kernel_sigma_mm: 25
+  wide_kernel_sigma_mm: 70
+  wide_kernel_fraction: 0.65
+  grid_primary_transmission: 0.72
+  grid_scatter_transmission: 0.15
+
+noise:
+  quantum: true
+  electronic: true
+
+processing:
+  window_low_percentile: 1.0
+  window_high_percentile: 99.5
+  gamma: 0.9
+
+artifacts:
+  enabled: true
+  quantum_noise:
+    enabled: true
+    exposure_scale: 0.35
+    seed: 101
+  electronic_noise:
+    enabled: true
+    sigma_adu: 80
+    seed: 102
+  motion_blur:
+    enabled: true
+    length_mm: 14
+    angle_deg: 12
+  patient_rotation:
+    enabled: true
+    yaw_deg: 8
+    pitch_deg: 0
+    roll_deg: 0
+  underexposure:
+    enabled: true
+    exposure_scale: 0.25
+    seed: 103
+  overexposure:
+    enabled: true
+    exposure_scale: 4.0
+    seed: 104
+  scatter_contrast:
+    enabled: true
+    spr_scale: 3.0
+  detector_nonuniformity:
+    enabled: true
+    gain_std: 0.08
+    seed: 105
+  dead_pixels:
+    enabled: true
+    fraction: 0.0015
+    cluster: 2
+    signal_value: 0
+    seed: 106
+  resolution_blur:
+    enabled: true
+    sigma_mm: 2.5
+  grid_lines:
+    enabled: true
+    # Coarse enough to survive pixel integration. This is not a 70 line/cm grid,
+    # which would average out at this pixel size.
+    frequency_per_mm: 0.12
+    depth: 0.35
+    phase_rad: 0.4
+  processing_contrast:
+    enabled: true
+    gamma: 0.45
+    window_low_percentile: 5
+    window_high_percentile: 90
+
+validation:
+  reference_dir: null

@@ -1,0 +1,23 @@
+# Small grid for tests and a first look. Anatomy is still the schematic phantom
+# in millimeter coordinates, so coarse voxels lose the ribs.
+
+phantom:
+  shape_xyz: [48, 32, 48]
+  spacing_mm: [7.0, 7.0, 7.0]
+
+projector:
+  step_mm: 7.0
+  batch_size: 2048
+
+detector:
+  size_uv: [56, 64]
+  pixel_spacing_mm: [8.0, 7.5]
+
+spectrum:
+  bin_keV: 10
+  energy_min_keV: 20
+
+artifacts:
+  patient_rotation:
+    enabled: true
+    yaw_deg: 10

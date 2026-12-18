@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Simulation products
+outputs/*
+!outputs/.gitkeep
+Outputs_final/*
+!Outputs_final/.gitkeep
+cxr_outputs/*
+!cxr_outputs/README.md
+
+# Downloaded CT volumes
+data/ct/*.nrrd
+data/ct/*.nii
+data/ct/*.nii.gz
+data/ct/chestpath/
